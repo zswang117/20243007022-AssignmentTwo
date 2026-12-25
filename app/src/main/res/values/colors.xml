@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Purple given in Appendix E, used for the theme and the secondary text. -->
+    <color name="purple">#6750A4</color>
+    <color name="white">#FFFFFF</color>
+</resources>
