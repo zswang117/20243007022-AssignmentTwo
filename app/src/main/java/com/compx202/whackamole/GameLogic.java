@@ -24,8 +24,6 @@ public class GameLogic {
     private static final long MOLE_DISPLAY_TIME = 700L;
     /** Length of one game, in milliseconds. */
     private static final long GAME_DURATION = 30000L;
-    /** The on-screen timer is refreshed once per second. */
-    private static final long TIMER_TICK_INTERVAL = 1000L;
 
     private int currentScore;
     private int timeRemaining;
@@ -49,7 +47,7 @@ public class GameLogic {
         this.moles = new ArrayList<>();
         this.currentMoleIndex = -1;
         this.currentScore = 0;
-        this.timeRemaining = (int) (GAME_DURATION / TIMER_TICK_INTERVAL);
+        this.timeRemaining = (int) (GAME_DURATION / 1000);
 
         // Wrap every hole in a Mole object and listen for taps on it.
         for (int index = 0; index < moleViews.size(); index++) {
@@ -59,7 +57,15 @@ public class GameLogic {
             mole.getImageView().setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
-                    onMoleTapped(mole);
+                    // Only a mole that is currently up can be hit, so tapping
+                    // an empty hole never scores.
+                    if (!isGameRunning || !mole.isVisible()) {
+                        return;
+                    }
+
+                    currentScore++;
+                    updateScoreText();
+                    hideMole();
                 }
             });
         }
@@ -89,7 +95,7 @@ public class GameLogic {
     /** Resets the score and starts both the countdown and the mole loop. */
     public void startGame() {
         currentScore = 0;
-        timeRemaining = (int) (GAME_DURATION / TIMER_TICK_INTERVAL);
+        timeRemaining = (int) (GAME_DURATION / 1000);
         isGameRunning = true;
 
         updateScoreText();
@@ -105,10 +111,10 @@ public class GameLogic {
             gameTimer.cancel();
         }
 
-        gameTimer = new CountDownTimer(GAME_DURATION, TIMER_TICK_INTERVAL) {
+        gameTimer = new CountDownTimer(GAME_DURATION, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {
-                timeRemaining = (int) Math.ceil(millisUntilFinished / (double) TIMER_TICK_INTERVAL);
+                timeRemaining = (int) Math.ceil(millisUntilFinished / 1000.0);
                 timerTextView.setText(context.getString(R.string.timer_label, timeRemaining));
             }
 
@@ -169,19 +175,5 @@ public class GameLogic {
 
     private void updateScoreText() {
         scoreTextView.setText(context.getString(R.string.score_label, currentScore));
-    }
-
-    /**
-     * Called when a hole is tapped. Only a mole that is currently up counts,
-     * which is what makes hitting an empty hole worthless.
-     */
-    private void onMoleTapped(Mole mole) {
-        if (!isGameRunning || !mole.isVisible()) {
-            return;
-        }
-
-        currentScore++;
-        updateScoreText();
-        hideMole();
     }
 }
